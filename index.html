@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>单位阶跃函数的傅里叶变换 | u(t) ↔ πδ(ω) + 1/(jω) | 动画演示</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #e0e8f0 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 56px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 24px 28px 32px;
+            transition: all 0.2s;
+            border: 1px solid #e2dac8;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f4870, #2f8b6f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin: 0 0 6px;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #5c6f87;
+            font-weight: 500;
+            border-bottom: 1px solid #dce5ef;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 18px;
+            padding-bottom: 6px;
+        }
+
+        .flex-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .graph-box {
+            flex: 1;
+            min-width: 360px;
+            background: #fefcf5;
+            border-radius: 44px;
+            padding: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .graph-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            color: #2c6a5e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: inset 0 0 0 1px #efe2cf, 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .control-bar {
+            margin-top: 12px;
+            background: #eef2f0;
+            border-radius: 48px;
+            padding: 18px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .slider-group {
+            flex: 2;
+            min-width: 200px;
+        }
+
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #2c5a6e;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #cbdbe6;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #3f8a7c;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            border: 2px solid white;
+        }
+
+        .value-badge {
+            background: #fff2e0;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #c2472a;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 12px;
+            font-size: 0.7rem;
+            color: #6b7e8c;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .formula {
+            background: #f1f6fa;
+            border-radius: 28px;
+            padding: 12px 20px;
+            margin-top: 20px;
+            text-align: left;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #1a4e6e;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>⚡ 单位阶跃函数 u(t) 的傅里叶变换</h1>
+    <div style="text-align: center;"><span class="sub">u(t) ↔ πδ(ω) + 1/(jω) &nbsp;|&nbsp; 幅度谱 |U(ω)| = 1/|ω| (ω≠0) + 冲激项</span></div>
+
+    <div class="flex-container">
+        <!-- 时域：单位阶跃 -->
+        <div class="graph-box">
+            <div class="graph-title">
+                <span>📈 时域信号 u(t)</span>
+                <span style="font-size:0.75rem;"> (t<0 时 0, t≥0 时 1)</span>
+            </div>
+            <canvas id="timeCanvas" width="700" height="300" style="width:100%; height:auto; max-width:700px; aspect-ratio:700/300"></canvas>
+            <div class="legend">
+                <span><span class="dot" style="background:#2c7da0;"></span> 单位阶跃 u(t)</span>
+                <span><span class="dot" style="background:#b0b0b0;"></span> 间断点 t=0 (平均值 0.5)</span>
+            </div>
+        </div>
+
+        <!-- 频域：幅度谱 |U(ω)| = 1/|ω| (ω≠0) + 冲激示意 -->
+        <div class="graph-box">
+            <div class="graph-title">
+                <span>🎛️ 频域幅度谱 |U(ω)| = 1/|ω| (ω≠0) + πδ(ω)</span>
+                <span style="font-size:0.75rem;"> (冲激在 ω=0 处)</span>
+            </div>
+            <canvas id="magCanvas" width="700" height="300" style="width:100%; height:auto; max-width:700px; aspect-ratio:700/300"></canvas>
+            <div class="legend">
+                <span><span class="dot" style="background:#e63946;"></span> 幅度谱 |U(ω)|</span>
+                <span><span class="dot" style="background:#b0b0b0;"></span> 理论曲线 1/|ω| (ω≠0)</span>
+                <span><span class="dot" style="background:#f4a261;"></span> 冲激 δ(ω) 示意 (强度 π)</span>
+            </div>
+        </div>
+
+        <!-- 频域：相位谱 φ(ω) = -π/2·sgn(ω) -->
+        <div class="graph-box">
+            <div class="graph-title">
+                <span>📐 频域相位谱 φ(ω) = -π/2 · sign(ω)</span>
+                <span style="font-size:0.75rem;"> (奇对称，跳变)</span>
+            </div>
+            <canvas id="phaseCanvas" width="700" height="300" style="width:100%; height:auto; max-width:700px; aspect-ratio:700/300"></canvas>
+            <div class="legend">
+                <span><span class="dot" style="background:#5a9e4e;"></span> 相位谱 (弧度)</span>
+                <span><span class="dot" style="background:#b0b0b0;"></span> 理论值 ±π/2</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-bar">
+        <div class="slider-group">
+            <label>📊 频率显示范围 ω_max <span id="omegaMaxValue" class="value-badge">8.0</span></label>
+            <input type="range" id="omegaSlider" min="2.0" max="12.0" step="0.1" value="8.0">
+            <div style="font-size: 0.7rem; text-align:center;">调节频率轴显示范围 (ω &gt; 0)</div>
+        </div>
+        <div class="slider-group">
+            <label>✨ 幅度谱纵轴截断 (避免发散) <span id="magClipValue" class="value-badge">4.0</span></label>
+            <input type="range" id="magClipSlider" min="1.5" max="8.0" step="0.1" value="4.0">
+            <div style="font-size: 0.7rem; text-align:center;">1/|ω| 在 ω→0 时趋向无穷，截断显示上限</div>
+        </div>
+    </div>
+
+    <div class="formula">
+        ✨ <strong>数学定义与傅里叶变换：</strong><br>
+        单位阶跃函数：\( u(t) = \begin{cases} 0, & t < 0 \\ 0.5, & t = 0 \\ 1, & t > 0 \end{cases} \)<br>
+        傅里叶变换（角频率形式）：\( \mathcal{F}\{u(t)\} = \pi \delta(\omega) + \frac{1}{j\omega} \)<br>
+        幅度谱：\( |U(\omega)| = \frac{1}{|\omega|} \) (ω≠0) 且在 ω=0 处有冲激强度 π。<br>
+        相位谱：\( \phi(\omega) = \begin{cases} -\pi/2, & \omega > 0 \\ +\pi/2, & \omega < 0 \end{cases} \)<br>
+        📌 几何意义：阶跃函数的非零均值产生直流冲激，跳变边沿贡献 1/(jω) 频谱，幅度随频率增高而衰减。
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- 画布元素 -----
+        const timeCanvas = document.getElementById('timeCanvas');
+        const magCanvas = document.getElementById('magCanvas');
+        const phaseCanvas = document.getElementById('phaseCanvas');
+        const ctxTime = timeCanvas.getContext('2d');
+        const ctxMag = magCanvas.getContext('2d');
+        const ctxPhase = phaseCanvas.getContext('2d');
+        
+        // 固定画布尺寸
+        const timeWidth = 700, timeHeight = 300;
+        const magWidth = 700, magHeight = 300;
+        const phaseWidth = 700, phaseHeight = 300;
+        timeCanvas.width = timeWidth;
+        timeCanvas.height = timeHeight;
+        magCanvas.width = magWidth;
+        magCanvas.height = magHeight;
+        phaseCanvas.width = phaseWidth;
+        phaseCanvas.height = phaseHeight;
+        
+        // 显示范围
+        let tMax = 3.0;                // 时域 [-tMax, tMax]
+        let omegaMax = 8.0;            // 频域 [0, omegaMax] 显示正频率部分 (负频率对称)
+        let magClip = 4.0;             // 幅度谱显示上限 (1/|ω| 发散，截断)
+        
+        // 时域阶跃函数
+        function stepFunc(t) {
+            if (t > 0) return 1;
+            if (t < 0) return 0;
+            return 0.5;  // 间断点平均值
+        }
+        
+        // 频域幅度谱 |U(ω)| = 1/|ω|，在 ω=0 处理论无穷大，用截断表示
+        function magSpectrum(omega) {
+            if (omega <= 0) return magClip;
+            let val = 1.0 / omega;
+            return Math.min(val, magClip);
+        }
+        
+        // 频域相位谱 (弧度)
+        function phaseSpectrum(omega) {
+            if (omega > 0) return -Math.PI / 2;
+            if (omega < 0) return Math.PI / 2;
+            return 0;
+        }
+        
+        // 坐标映射
+        function timeToX(t) {
+            return ((t + tMax) / (2 * tMax)) * timeWidth;
+        }
+        function timeToY(amp) {
+            // 幅度范围 [-0.2, 1.2] 留白
+            return timeHeight - ((amp + 0.2) / 1.4) * timeHeight;
+        }
+        
+        function freqToX(omega) {
+            return (omega / omegaMax) * magWidth;
+        }
+        function magToY(mag) {
+            return magHeight - (mag / magClip) * magHeight;
+        }
+        function phaseToY(phi) {
+            // 相位范围 [-π, π] 显示，实际±π/2
+            const phiRange = Math.PI;
+            return phaseHeight - ((phi + phiRange) / (2 * phiRange)) * phaseHeight;
+        }
+        
+        // 绘制时域阶跃函数
+        function drawTimeDomain() {
+            ctxTime.clearRect(0, 0, timeWidth, timeHeight);
+            drawTimeGrid();
+            
+            // 绘制 u(t) 曲线 (阶跃)
+            ctxTime.beginPath();
+            const steps = 400;
+            for (let i = 0; i <= steps; i++) {
+                const t = -tMax + (i / steps) * (2 * tMax);
+                const y = stepFunc(t);
+                const x = timeToX(t);
+                const canvasY = timeToY(y);
+                if (i === 0) ctxTime.moveTo(x, canvasY);
+                else ctxTime.lineTo(x, canvasY);
+            }
+            ctxTime.strokeStyle = "#2c7da0";
+            ctxTime.lineWidth = 2.2;
+            ctxTime.stroke();
+            
+            // 在 t=0 处画空心圆表示平均值 0.5
+            const zeroX = timeToX(0);
+            const zeroY = timeToY(0.5);
+            ctxTime.beginPath();
+            ctxTime.arc(zeroX, zeroY, 4, 0, 2*Math.PI);
+            ctxTime.fillStyle = "#ffffff";
+            ctxTime.fill();
+            ctxTime.beginPath();
+            ctxTime.arc(zeroX, zeroY, 3, 0, 2*Math.PI);
+            ctxTime.fillStyle = "#2c7da0";
+            ctxTime.fill();
+            
+            ctxTime.fillStyle = "#2c7da0";
+            ctxTime.font = "11px monospace";
+            ctxTime.fillText("u(t)", timeWidth - 60, 30);
+        }
+        
+        function drawTimeGrid() {
+            ctxTime.save();
+            ctxTime.strokeStyle = "#d0dee9";
+            ctxTime.lineWidth = 0.8;
+            // 纵向网格
+            const tTicks = [-tMax, -tMax/2, 0, tMax/2, tMax];
+            tTicks.forEach(t => {
+                const x = timeToX(t);
+                ctxTime.beginPath();
+                ctxTime.moveTo(x, 0);
+                ctxTime.lineTo(x, timeHeight);
+                ctxTime.stroke();
+                ctxTime.fillStyle = "#6f8faa";
+                ctxTime.font = "10px monospace";
+                ctxTime.fillText(t.toFixed(1), x - 12, timeToY(0) + 12);
+            });
+            // 横向网格
+            const ampTicks = [0, 0.5, 1];
+            ampTicks.forEach(amp => {
+                const y = timeToY(amp);
+                ctxTime.beginPath();
+                ctxTime.moveTo(0, y);
+                ctxTime.lineTo(timeWidth, y);
+                ctxTime.stroke();
+                ctxTime.fillStyle = "#6f8faa";
+                ctxTime.fillText(amp.toFixed(1), 6, y - 3);
+            });
+            // 坐标轴
+            ctxTime.beginPath();
+            const zeroY = timeToY(0);
+            ctxTime.moveTo(0, zeroY);
+            ctxTime.lineTo(timeWidth, zeroY);
+            ctxTime.moveTo(timeToX(0), 0);
+            ctxTime.lineTo(timeToX(0), timeHeight);
+            ctxTime.strokeStyle = "#3c6e8f";
+            ctxTime.lineWidth = 1.8;
+            ctxTime.stroke();
+            ctxTime.fillStyle = "#3c6e8f";
+            ctxTime.font = "bold 12px";
+            ctxTime.fillText("t", timeWidth - 12, zeroY - 6);
+            ctxTime.fillText("u(t)", timeToX(0) + 8, 18);
+            ctxTime.restore();
+        }
+        
+        // 绘制幅度谱
+        function drawMagSpectrum() {
+            ctxMag.clearRect(0, 0, magWidth, magHeight);
+            drawMagGrid();
+            
+            // 绘制曲线 ω ∈ [0.05, omegaMax] 避免 ω=0 发散
+            ctxMag.beginPath();
+            let first = true;
+            const steps = 500;
+            for (let i = 0; i <= steps; i++) {
+                const omega = (i / steps) * omegaMax;
+                if (omega < 0.05) continue;
+                const mag = magSpectrum(omega);
+                const x = freqToX(omega);
+                const y = magToY(mag);
+                if (first) {
+                    ctxMag.moveTo(x, y);
+                    first = false;
+                } else {
+                    ctxMag.lineTo(x, y);
+                }
+            }
+            ctxMag.strokeStyle = "#e63946";
+            ctxMag.lineWidth = 2.5;
+            ctxMag.stroke();
+            
+            // 在 ω=0 处绘制冲激符号 (表示 πδ(ω))
+            const x0 = freqToX(0);
+            const yBase = magToY(0);
+            const yTop = magToY(magClip); // 由于冲激理论上无穷，用顶部箭头示意
+            ctxMag.beginPath();
+            ctxMag.moveTo(x0, yBase);
+            ctxMag.lineTo(x0, yTop);
+            ctxMag.strokeStyle = "#f4a261";
+            ctxMag.lineWidth = 3;
+            ctxMag.stroke();
+            // 画菱形头部
+            ctxMag.beginPath();
+            ctxMag.moveTo(x0 - 6, yTop + 3);
+            ctxMag.lineTo(x0, yTop - 4);
+            ctxMag.lineTo(x0 + 6, yTop + 3);
+            ctxMag.fillStyle = "#f4a261";
+            ctxMag.fill();
+            
+            // 标注说明
+            ctxMag.fillStyle = "#e63946";
+            ctxMag.font = "11px monospace";
+            ctxMag.fillText(`|U(ω)| = 1/|ω| (ω≠0)`, magWidth - 150, 30);
+            ctxMag.fillStyle = "#f4a261";
+            ctxMag.fillText(`π·δ(ω) 冲激`, magWidth - 150, 55);
+            ctxMag.fillStyle = "#6f8faa";
+            ctxMag.fillText(`ω_max = ${omegaMax.toFixed(1)}`, magWidth - 150, 80);
+        }
+        
+        function drawMagGrid() {
+            ctxMag.save();
+            ctxMag.strokeStyle = "#d0dee9";
+            ctxMag.lineWidth = 0.8;
+            // 纵向网格 (ω)
+            const omegaTicks = [0, omegaMax/4, omegaMax/2, omegaMax*3/4, omegaMax];
+            omegaTicks.forEach(omega => {
+                const x = freqToX(omega);
+                ctxMag.beginPath();
+                ctxMag.moveTo(x, 0);
+                ctxMag.lineTo(x, magHeight);
+                ctxMag.stroke();
+                ctxMag.fillStyle = "#6f8faa";
+                ctxMag.font = "10px monospace";
+                ctxMag.fillText(omega.toFixed(1), x - 12, magToY(0) + 12);
+            });
+            // 横向网格 (幅度)
+            const magTicks = [0, magClip/2, magClip];
+            magTicks.forEach(mag => {
+                const y = magToY(mag);
+                ctxMag.beginPath();
+                ctxMag.moveTo(0, y);
+                ctxMag.lineTo(magWidth, y);
+                ctxMag.stroke();
+                ctxMag.fillStyle = "#6f8faa";
+                ctxMag.fillText(mag.toFixed(1), 6, y - 3);
+            });
+            // 坐标轴
+            ctxMag.beginPath();
+            const zeroY = magToY(0);
+            ctxMag.moveTo(0, zeroY);
+            ctxMag.lineTo(magWidth, zeroY);
+            ctxMag.moveTo(freqToX(0), 0);
+            ctxMag.lineTo(freqToX(0), magHeight);
+            ctxMag.strokeStyle = "#3c6e8f";
+            ctxMag.lineWidth = 1.8;
+            ctxMag.stroke();
+            ctxMag.fillStyle = "#3c6e8f";
+            ctxMag.font = "bold 12px";
+            ctxMag.fillText("ω (rad/s)", magWidth - 20, zeroY - 6);
+            ctxMag.fillText("|U(ω)|", freqToX(0) + 8, 18);
+            ctxMag.restore();
+        }
+        
+        // 绘制相位谱
+        function drawPhaseSpectrum() {
+            ctxPhase.clearRect(0, 0, phaseWidth, phaseHeight);
+            drawPhaseGrid();
+            
+            // 相位谱: 理论是分段常数
+            const omegaStep = omegaMax / 500;
+            ctxPhase.beginPath();
+            let firstPos = true;
+            for (let omega = 0.01; omega <= omegaMax; omega += omegaStep) {
+                const phi = phaseSpectrum(omega);
+                const x = freqToX(omega);
+                const y = phaseToY(phi);
+                if (firstPos) {
+                    ctxPhase.moveTo(x, y);
+                    firstPos = false;
+                } else {
+                    ctxPhase.lineTo(x, y);
+                }
+            }
+            ctxPhase.strokeStyle = "#5a9e4e";
+            ctxPhase.lineWidth = 2.2;
+            ctxPhase.stroke();
+            
+            // 标注理论值
+            const yNegPi2 = phaseToY(-Math.PI/2);
+            const yPosPi2 = phaseToY(Math.PI/2);
+            ctxPhase.fillStyle = "#5a9e4e";
+            ctxPhase.font = "10px monospace";
+            ctxPhase.fillText("φ(ω) = -π/2 (ω>0)", phaseWidth - 150, yNegPi2 - 5);
+            ctxPhase.fillText("φ(ω) = +π/2 (ω<0)", phaseWidth - 150, yPosPi2 + 12);
+            
+            // 添加参考线
+            ctxPhase.beginPath();
+            ctxPhase.moveTo(0, yNegPi2);
+            ctxPhase.lineTo(phaseWidth, yNegPi2);
+            ctxPhase.strokeStyle = "#b0b0b0";
+            ctxPhase.setLineDash([6, 6]);
+            ctxPhase.stroke();
+            ctxPhase.setLineDash([]);
+        }
+        
+        function drawPhaseGrid() {
+            ctxPhase.save();
+            ctxPhase.strokeStyle = "#d0dee9";
+            ctxPhase.lineWidth = 0.8;
+            // 纵向网格
+            const omegaTicks = [0, omegaMax/4, omegaMax/2, omegaMax*3/4, omegaMax];
+            omegaTicks.forEach(omega => {
+                const x = freqToX(omega);
+                ctxPhase.beginPath();
+                ctxPhase.moveTo(x, 0);
+                ctxPhase.lineTo(x, phaseHeight);
+                ctxPhase.stroke();
+                ctxPhase.fillStyle = "#6f8faa";
+                ctxPhase.font = "10px monospace";
+                ctxPhase.fillText(omega.toFixed(1), x - 12, phaseToY(0) + 12);
+            });
+            // 横向网格 (相位)
+            const phaseTicks = [-Math.PI/2, 0, Math.PI/2];
+            phaseTicks.forEach(phi => {
+                const y = phaseToY(phi);
+                ctxPhase.beginPath();
+                ctxPhase.moveTo(0, y);
+                ctxPhase.lineTo(phaseWidth, y);
+                ctxPhase.stroke();
+                let label = "";
+                if (Math.abs(phi + Math.PI/2) < 0.1) label = "-π/2";
+                else if (Math.abs(phi) < 0.1) label = "0";
+                else if (Math.abs(phi - Math.PI/2) < 0.1) label = "π/2";
+                else label = phi.toFixed(2);
+                ctxPhase.fillStyle = "#6f8faa";
+                ctxPhase.fillText(label, 6, y - 3);
+            });
+            // 坐标轴
+            ctxPhase.beginPath();
+            const zeroY = phaseToY(0);
+            ctxPhase.moveTo(0, zeroY);
+            ctxPhase.lineTo(phaseWidth, zeroY);
+            ctxPhase.moveTo(freqToX(0), 0);
+            ctxPhase.lineTo(freqToX(0), phaseHeight);
+            ctxPhase.strokeStyle = "#3c6e8f";
+            ctxPhase.lineWidth = 1.8;
+            ctxPhase.stroke();
+            ctxPhase.fillStyle = "#3c6e8f";
+            ctxPhase.font = "bold 12px";
+            ctxPhase.fillText("ω (rad/s)", phaseWidth - 20, zeroY - 6);
+            ctxPhase.fillText("φ(ω) (rad)", freqToX(0) + 8, 18);
+            ctxPhase.restore();
+        }
+        
+        // 全部刷新
+        function refresh() {
+            drawTimeDomain();
+            drawMagSpectrum();
+            drawPhaseSpectrum();
+            document.getElementById('omegaMaxValue').innerText = omegaMax.toFixed(1);
+            document.getElementById('magClipValue').innerText = magClip.toFixed(1);
+        }
+        
+        // 滑块监听
+        const omegaSlider = document.getElementById('omegaSlider');
+        const magClipSlider = document.getElementById('magClipSlider');
+        
+        function onOmegaChange() {
+            omegaMax = parseFloat(omegaSlider.value);
+            refresh();
+        }
+        
+        function onMagClipChange() {
+            magClip = parseFloat(magClipSlider.value);
+            refresh();
+        }
+        
+        omegaSlider.addEventListener('input', onOmegaChange);
+        magClipSlider.addEventListener('input', onMagClipChange);
+        
+        // 初始化
+        refresh();
+        
+        // 窗口自适应重绘
+        window.addEventListener('resize', () => refresh());
+    })();
+</script>
+</body>
+</html>
